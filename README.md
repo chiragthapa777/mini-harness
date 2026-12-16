@@ -22,6 +22,17 @@ Docs:
 | LLM access | `packages/llm` — thin chat transport over official provider SDKs |
 | Provider | OpenRouter (OpenAI wire format), default model `z-ai/glm-5.3-flash` |
 
+### Memory layer (`packages/memory`)
+
+| Concern | Choice |
+|---|---|
+| Database driver | `pg` (node-postgres) via `packages/db` |
+| Vector search | `pgvector` extension, `vector(1536)` columns in `packages/db/schema.sql` |
+| Embeddings | OpenAI-compatible embeddings API through the `openai` SDK in `packages/llm` (default model `text-embedding-3-small`; `openai/text-embedding-3-small` when routed through OpenRouter), requested at 1536 dimensions |
+| Fact extraction / consolidation | Chat model via `packages/llm`, prompts in `packages/memory/src/prompts.ts` |
+| Background jobs | Postgres-backed queue in `packages/jobs` — no broker |
+| Tests | `tsx --test` (Node test runner) |
+
 Tool calls are not provider-native function calling — the agent emits a fenced
 ```tool_call``` block and the harness parses it, so the wire protocol is identical
 across models. See `AGENTS.md` for the full design rationale.
